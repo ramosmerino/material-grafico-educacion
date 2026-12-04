@@ -60,7 +60,7 @@
 .thumb { margin: 0; border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; background: #fffdf7; }
 .thumb img { display: block; width: 100%; height: auto; background: #eee; }
 .thumb figcaption { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; font-weight: 700; font-size: .9rem; }
-.thumb figcaption span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.thumb figcaption > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 @media (max-width: 960px) {
   .editor, .dataGrid { grid-template-columns: 1fr; }
@@ -77,3 +77,9 @@
 .sticker { font-size: 1.5rem; width: 44px; height: 44px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; line-height: 1; }
 .sticker:hover { border-color: var(--primary); background: #f4fafc; }
 .stickerOn { border-color: var(--primary); background: var(--mint); }
+.overlay { position: fixed; inset: 0; background: #0008; display: grid; place-items: center; padding: 16px; z-index: 50; overflow-y: auto; }
+.dialog { background: #fff; border-radius: 16px; padding: 20px; width: min(980px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; }
+.dialogHead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.dialogBody { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 8px; }
+.dialogCanvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+@media (max-width: 960px) { .dialogBody { grid-template-columns: 1fr; } }

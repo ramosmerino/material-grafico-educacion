@@ -1,4 +1,5 @@
 import { ensureFonts } from '../../core/fonts';
+import { templateFontSpecs } from '../render/fontSpecs';
 import { uniqueFilenames } from '../export/filenames';
 import { renderDiploma, type RenderAssets } from '../render/renderDiploma';
 import type { GeneratedDiploma, RenderValues, Template } from '../types';
@@ -20,6 +21,45 @@ export async function loadAssets(t: Template): Promise<RenderAssets> {
   };
 }
 
+export interface RenderedDiploma {
+  blob: Blob;
+  thumbBlob: Blob;
+  overflow: boolean;
+}
+
+/** Dibuja un diploma en resolución completa y su miniatura. */
+export async function renderOne(
+  canvas: HTMLCanvasElement,
+  thumb: HTMLCanvasElement,
+  t: Template,
+  assets: RenderAssets,
+  values: RenderValues,
+  studentScale = 1,
+): Promise<RenderedDiploma> {
+  const { overflow } = renderDiploma(canvas, t, assets, values, { studentScale });
+  const blob = await toBlob(canvas);
+  thumb.getContext('2d')!.drawImage(canvas, 0, 0, thumb.width, thumb.height);
+  const thumbBlob = await toBlob(thumb, 'image/jpeg', 0.85);
+  return { blob, thumbBlob, overflow };
+}
+
+export function makeCanvases(t: Template) {
+  const canvas = document.createElement('canvas');
+  canvas.width = t.width;
+  canvas.height = t.height;
+  const thumb = document.createElement('canvas');
+  thumb.width = 480;
+  thumb.height = Math.round((480 * t.height) / t.width);
+  return { canvas, thumb };
+}
+
+export function closeAssets(assets: RenderAssets) {
+  (assets.background as ImageBitmap | null)?.close();
+  (assets.logo as ImageBitmap | null)?.close();
+  assets.signatures?.forEach((b) => (b as ImageBitmap).close());
+  assets.images?.forEach((b) => (b as ImageBitmap).close());
+}
+
 export async function generateBatch(
   t: Template,
   students: string[],
@@ -27,34 +67,22 @@ export async function generateBatch(
   onProgress: (done: number, total: number) => void,
   signal: AbortSignal,
 ): Promise<GeneratedDiploma[]> {
-  await ensureFonts(t.fields);
+  await ensureFonts(templateFontSpecs(t));
   const assets = await loadAssets(t);
   const filenames = uniqueFilenames(students);
   // Resolución original de la plantilla: nunca la de la vista previa.
-  const canvas = document.createElement('canvas');
-  canvas.width = t.width;
-  canvas.height = t.height;
-  const thumb = document.createElement('canvas');
-  thumb.width = 480;
-  thumb.height = Math.round((480 * t.height) / t.width);
+  const { canvas, thumb } = makeCanvases(t);
   const out: GeneratedDiploma[] = [];
   try {
     for (let i = 0; i < students.length; i++) {
       if (signal.aborted) break;
-      const { overflow } = renderDiploma(canvas, t, assets, { ...common, student: students[i] });
-      const blob = await toBlob(canvas);
-      const tctx = thumb.getContext('2d')!;
-      tctx.drawImage(canvas, 0, 0, thumb.width, thumb.height);
-      const thumbBlob = await toBlob(thumb, 'image/jpeg', 0.85);
-      out.push({ id: `${i}-${filenames[i]}`, student: students[i], filename: filenames[i], blob, thumbUrl: URL.createObjectURL(thumbBlob), overflow });
+      const { blob, thumbBlob, overflow } = await renderOne(canvas, thumb, t, assets, { ...common, student: students[i] });
+      out.push({ id: `${i}-${filenames[i]}`, student: students[i], filename: filenames[i], blob, thumbUrl: URL.createObjectURL(thumbBlob), overflow, scale: 1 });
       onProgress(i + 1, students.length);
       await nextTick(); // cede el hilo para que la interfaz siga respondiendo
     }
   } finally {
-    (assets.background as ImageBitmap | null)?.close();
-    (assets.logo as ImageBitmap | null)?.close();
-    assets.signatures?.forEach((b) => (b as ImageBitmap).close());
-    assets.images?.forEach((b) => (b as ImageBitmap).close());
+    closeAssets(assets);
   }
   return out;
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ensureFonts } from '../../core/fonts';
 import { KIND_LABELS } from '../defaults';
+import { templateFontSpecs } from '../render/fontSpecs';
 import { renderDiploma } from '../render/renderDiploma';
 import type { Box, RenderValues, Template } from '../types';
 import { useBitmap, useBitmapMap } from './useBitmap';
@@ -43,7 +44,7 @@ export function EditorCanvas({ template: t, values, selected, onSelect, onBox }:
     const canvas = canvasRef.current;
     if (!canvas || !cssWidth) return;
     let cancelled = false;
-    ensureFonts(t.fields).then(() => {
+    ensureFonts(templateFontSpecs(t)).then(() => {
       if (cancelled) return;
       const w = Math.round(cssWidth * (window.devicePixelRatio || 1));
       canvas.width = w;

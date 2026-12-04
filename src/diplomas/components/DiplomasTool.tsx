@@ -33,6 +33,7 @@ export function DiplomasTool() {
   const [studentsText, setStudentsText] = useState('');
   const [results, setResultsState] = useState<GeneratedDiploma[]>([]);
   const [message, setMessage] = useState('');
+  const [snapshot, setSnapshot] = useState<Template | null>(null);
 
   const refresh = useCallback(() => listTemplates().then(setSaved).catch(() => setMessage('No se pudo leer el almacenamiento local del navegador.')), []);
   useEffect(() => { refresh(); }, [refresh]);
@@ -46,6 +47,9 @@ export function DiplomasTool() {
 
   const setResults = (r: GeneratedDiploma[]) =>
     setResultsState((old) => { old.forEach((d) => URL.revokeObjectURL(d.thumbUrl)); return r; });
+
+  /** Actualiza los resultados sin liberar miniaturas que siguen en uso (las libera quien las reemplaza). */
+  const setResultsKeepUrls = (r: GeneratedDiploma[]) => setResultsState(r);
 
   const confirmDiscard = () => !dirty || confirm('Tienes cambios sin guardar en la plantilla actual. ¿Descartarlos?');
 
@@ -148,10 +152,10 @@ export function DiplomasTool() {
             <p className="hint">El año se guarda con la plantilla únicamente cuando pulsas «Guardar».</p>
           </Step>
           <Step n={3} title="Generar diplomas" tour="generate">
-            <GenerateSection template={draft} studentsText={studentsText} onResults={setResults} />
+            <GenerateSection template={draft} studentsText={studentsText} onResults={(r) => { setResults(r); setSnapshot(draft); }} />
           </Step>
           <Step n={4} title="Resultados" tour="results">
-            <Gallery results={results} template={draft} />
+            <Gallery results={results} template={draft} snapshot={snapshot} onChange={setResultsKeepUrls} />
           </Step>
         </>
       )}

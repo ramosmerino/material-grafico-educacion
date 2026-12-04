@@ -38,6 +38,7 @@ export const DIPLOMA_TOUR_STEPS: TourStep[] = [
   { target: 'generate-btn', title: 'Generar diplomas', text: 'Crea todos los diplomas en tu dispositivo y muestra el avance. Si el botón está desactivado, revisa los avisos amarillos: indican qué falta.' },
   { target: 'downloads', title: 'Descargar', text: 'Baja todos los diplomas en un ZIP de imágenes PNG o en un PDF con una página A4 por diploma.' },
   { target: 'gallery', title: 'Galería', text: 'Cada diploma se puede descargar por separado en PNG o PDF. Si aparece ⚠️, el nombre no cupo: amplía el campo o baja el tamaño mínimo y vuelve a generar.' },
+  { target: 'edit-diploma', title: 'Editar un diploma', text: 'Con «Editar» corriges el nombre o cambias el tamaño de la letra de un solo diploma, sin generar todos de nuevo.' },
 ];
 
 export function diplomasClosing() {
@@ -49,3 +50,11 @@ export function diplomasClosing() {
       : 'Elige una opción para comenzar. Cuando abras o crees una plantilla, vuelve a pulsar «Ver guía paso a paso» para conocer el editor.',
   };
 }
+
+/** Guía dentro de la ventana «Editar este diploma». */
+export const EDIT_TOUR_STEPS: TourStep[] = [
+  { target: 'edit-preview', title: 'Vista del diploma', text: 'Aquí ves cómo queda este diploma mientras haces cambios.', side: 'right' },
+  { target: 'edit-name', title: 'Nombre', text: 'Corrige el nombre si hay un error. Solo cambia en este diploma.', side: 'left' },
+  { target: 'edit-size', title: 'Tamaño de la letra', text: 'Si un nombre quedó muy grande o muy pequeño, usa estos botones. «Volver al tamaño original» deshace el cambio.', side: 'left' },
+  { target: 'edit-save', title: 'Guardar cambios', text: 'Actualiza este diploma en la galería. Después podrás descargarlo igual que los demás.', side: 'top' },
+];

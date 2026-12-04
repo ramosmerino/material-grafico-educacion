@@ -2,10 +2,22 @@ import { useState } from 'react';
 import { buildZip, downloadBlob } from '../export/download';
 import { buildPdf, PAGE_SIZES } from '../export/pdf';
 import { slugify } from '../export/filenames';
+import { applyEdit } from '../generation/results';
 import type { GeneratedDiploma, Template } from '../types';
+import { EditDiplomaDialog } from './EditDiplomaDialog';
 import s from './Diplomas.module.css';
 
-export function Gallery({ results, template: t }: { results: GeneratedDiploma[]; template: Template }) {
+interface Props {
+  results: GeneratedDiploma[];
+  template: Template;
+  /** Plantilla con la que se generó el lote (para editar diplomas individuales). */
+  snapshot: Template | null;
+  onChange: (results: GeneratedDiploma[]) => void;
+}
+
+export function Gallery({ results, template: t, snapshot, onChange }: Props) {
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const editing = results.find((r) => r.id === editingId) ?? null;
   const [zipPct, setZipPct] = useState<number | null>(null);
   const [pdfPct, setPdfPct] = useState<number | null>(null);
   const [error, setError] = useState('');
@@ -58,12 +70,13 @@ export function Gallery({ results, template: t }: { results: GeneratedDiploma[];
         </div>
       )}
       <div className={s.gallery} data-tour="gallery">
-        {results.map((r) => (
+        {results.map((r, i) => (
           <figure key={r.id} className={s.thumb}>
             <img src={r.thumbUrl} alt={`Diploma de ${r.student}`} loading="lazy" decoding="async" />
             <figcaption>
               <span title={r.student}>{r.overflow && '⚠️ '}{r.student}</span>
               <span className={s.row}>
+                <button className="btn btn-small" data-tour={i === 0 ? 'edit-diploma' : undefined} disabled={!snapshot} onClick={() => setEditingId(r.id)}>✏️ Editar</button>
                 <button className="btn btn-small" onClick={() => downloadBlob(r.blob, r.filename)}>PNG</button>
                 <button className="btn btn-small" disabled={pdfPct !== null} onClick={() => pdf([r], r.filename.replace(/\.png$/, '.pdf'))}>PDF</button>
               </span>
@@ -71,6 +84,18 @@ export function Gallery({ results, template: t }: { results: GeneratedDiploma[];
           </figure>
         ))}
       </div>
+      {editing && snapshot && (
+        <EditDiplomaDialog
+          diploma={editing}
+          template={snapshot}
+          onClose={() => setEditingId(null)}
+          onSave={(patch) => {
+            URL.revokeObjectURL(editing.thumbUrl);
+            onChange(applyEdit(results, editing.id, patch));
+            setEditingId(null);
+          }}
+        />
+      )}
     </div>
   );
 }

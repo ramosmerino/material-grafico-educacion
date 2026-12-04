@@ -60,6 +60,26 @@ function drawSignature(
   return fits;
 }
 
+export const SCALE_MIN = 0.5;
+export const SCALE_MAX = 1.5;
+
+/** Sube o baja el tamaño de letra en pasos de 10 %, entre 50 % y 150 %. */
+export function stepScale(scale: number, dir: 1 | -1): number {
+  const next = Math.round((scale + dir * 0.1) * 10) / 10;
+  return Math.min(SCALE_MAX, Math.max(SCALE_MIN, next));
+}
+
+/** Copia del campo con el tamaño de letra multiplicado por k. */
+export function scaleField(f: Field, k: number): Field {
+  if (k === 1) return f;
+  return { ...f, fontSize: f.fontSize * k, minFontSize: f.minFontSize * k, maxFontSize: f.maxFontSize * k };
+}
+
+export interface RenderOptions {
+  /** Multiplica el tamaño de letra del nombre del alumno (edición individual). */
+  studentScale?: number;
+}
+
 export const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 
 function drawDecoration(ctx: CanvasRenderingContext2D, d: Decoration, img: CanvasImageSource | undefined, W: number, H: number) {
@@ -130,6 +150,7 @@ export function renderDiploma(
   t: Template,
   assets: RenderAssets,
   values: RenderValues,
+  opts: RenderOptions = {},
 ): { overflow: boolean } {
   const W = canvas.width;
   const H = canvas.height;
@@ -168,8 +189,9 @@ export function renderDiploma(
 
   let overflow = false;
   ctx.textBaseline = 'middle';
-  for (const f of t.fields) {
-    if (!f.enabled) continue;
+  for (const f0 of t.fields) {
+    if (!f0.enabled) continue;
+    const f = f0.kind === 'student' ? scaleField(f0, opts.studentScale ?? 1) : f0;
     const text = fieldText(f, values).trim();
     if (!text) continue;
     const bx = f.x * W, by = f.y * H, bw = f.width * W, bh = f.height * H;

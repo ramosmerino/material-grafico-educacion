@@ -99,4 +99,6 @@ export interface GeneratedDiploma {
   blob: Blob;
   thumbUrl: string;
   overflow: boolean;
+  /** Tamaño de letra del nombre respecto al diseño (1 = sin cambios). */
+  scale?: number;
 }

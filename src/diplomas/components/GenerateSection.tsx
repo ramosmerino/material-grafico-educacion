@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { generateBatch } from '../generation/generateBatch';
 import { applyNameCase, parseStudents } from '../generation/students';
+import { commonValues } from '../generation/values';
 import type { GeneratedDiploma, Template } from '../types';
 import s from './Diplomas.module.css';
 
@@ -36,7 +37,7 @@ export function GenerateSection({ template: t, studentsText, onResults }: Props)
     try {
       const results = await generateBatch(
         t, students,
-        { educator: applyNameCase(g.educator.trim(), nc), technician: applyNameCase(g.technician.trim(), nc), year: on('year') ? String(g.year) : '' },
+        commonValues(t),
         (done, total) => setProgress({ done, total }),
         ctrl.signal,
       );
