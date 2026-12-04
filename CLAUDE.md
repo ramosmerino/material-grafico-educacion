@@ -13,9 +13,20 @@ npm install
 npm run dev       # Vite dev server
 npm run build     # tsc --noEmit && vite build (output in dist/)
 npm run preview   # serve dist/ (the offline/PWA service worker only works against a build)
+npm test          # vitest run (all tests); single file: npx vitest run src/diplomas/__tests__/students.test.ts
+npm run test:watch
 ```
 
-There is no test runner or linter configured. `npm run build` runs the type check, which is the only automated check.
+There is no linter. `npm run build` also type-checks (tests included). CI runs `npm test` before building.
+
+## Standing rules for new features
+
+- Every new feature ships with unit tests (`src/**/__tests__/*.test.ts`). Canvas is not available in vitest's node environment: keep logic pure and test it with fake contexts (see `render.test.ts`).
+- Every new feature gets steps in the guided tour (see below).
+- The audience is non-technical educators: plain Spanish, few options per screen, clear labels, no jargon.
+- Everything must run 100% client-side.
+- One commit per feature.
+
 
 ## Architecture
 
