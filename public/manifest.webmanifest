@@ -1,0 +1,10 @@
+{
+  "name": "Material gráfico infantil",
+  "short_name": "Material infantil",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf8f3",
+  "theme_color": "#3b8ea5",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

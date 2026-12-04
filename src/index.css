@@ -1,0 +1,42 @@
+:root {
+  --bg: #fbf8f3;
+  --card: #ffffff;
+  --ink: #2b3a4a;
+  --muted: #6b7a8a;
+  --line: #e6dfd3;
+  --primary: #3b8ea5;
+  --primary-dark: #2c6f82;
+  --accent: #f4b942;
+  --coral: #ef8d7d;
+  --mint: #e3f3ee;
+  --radius: 12px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.45; }
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+input, select, textarea, button { font: inherit; color: inherit; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border: 1.5px solid var(--line); background: #fff; border-radius: 10px; cursor: pointer; font-weight: 700; transition: background .15s, border-color .15s; }
+.btn:hover:not(:disabled) { border-color: var(--primary); background: #f4fafc; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--primary-dark); border-color: var(--primary-dark); }
+.btn-ghost { background: transparent; }
+.btn-danger { color: #b64333; border-color: #f0c4bb; }
+.btn-danger:hover:not(:disabled) { background: #fdf0ed; border-color: #b64333; }
+.btn-small { padding: 5px 10px; font-size: .88rem; border-radius: 8px; }
+.btn-big { padding: 14px 28px; font-size: 1.1rem; }
+.btn-on { background: var(--mint); border-color: var(--primary); }
+.link { background: none; border: 0; color: var(--primary-dark); text-decoration: underline; cursor: pointer; padding: 0; }
+
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; font-size: .92rem; }
+.field > span { font-weight: 700; }
+.field input:not([type='color']):not([type='checkbox']), .field select, .field textarea { padding: 9px 11px; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; width: 100%; }
+.field input[type='color'] { width: 100%; height: 38px; padding: 2px; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; }
+.field input:focus, .field select:focus, .field textarea:focus, .btn:focus-visible { outline: 3px solid #bfe0ea; border-color: var(--primary); }
+.hint { color: var(--muted); font-size: .85rem; margin: 6px 0; }
+
+.notice { padding: 10px 14px; border-radius: 10px; margin: 10px 0; font-size: .92rem; }
+.notice-info { background: var(--mint); }
+.notice-warn { background: #fff4d6; }
+.notice-error { background: #fde4df; }

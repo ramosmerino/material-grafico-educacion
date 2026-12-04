@@ -1,0 +1,143 @@
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { createImageTemplate, createScratchTemplate, newId } from '../defaults';
+import { deleteTemplate, listTemplates, saveTemplate } from '../storage/db';
+import type { GeneratedDiploma, GenerationConfig, Template } from '../types';
+import { Editor } from './Editor';
+import { Gallery } from './Gallery';
+import { GenerateSection } from './GenerateSection';
+import { GenerationData } from './GenerationData';
+import { TemplateStart } from './TemplateStart';
+import s from './Diplomas.module.css';
+
+function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+  return (
+    <section className={s.step}>
+      <h2><span className={s.stepNum}>{n}</span>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+export function DiplomasTool() {
+  const [draft, setDraft] = useState<Template | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const [saved, setSaved] = useState<Template[]>([]);
+  const [studentsText, setStudentsText] = useState('');
+  const [results, setResultsState] = useState<GeneratedDiploma[]>([]);
+  const [message, setMessage] = useState('');
+
+  const refresh = useCallback(() => listTemplates().then(setSaved).catch(() => setMessage('No se pudo leer el almacenamiento local del navegador.')), []);
+  useEffect(() => { refresh(); }, [refresh]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const h = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', h);
+    return () => window.removeEventListener('beforeunload', h);
+  }, [dirty]);
+
+  const setResults = (r: GeneratedDiploma[]) =>
+    setResultsState((old) => { old.forEach((d) => URL.revokeObjectURL(d.thumbUrl)); return r; });
+
+  const confirmDiscard = () => !dirty || confirm('Tienes cambios sin guardar en la plantilla actual. ¿Descartarlos?');
+
+  const openTemplate = (t: Template, isDirty = false) => {
+    setDraft(t); setDirty(isDirty); setResults([]); setMessage('');
+  };
+
+  const update = (fn: (t: Template) => Template) => { setDraft((d) => (d ? fn(d) : d)); setDirty(true); };
+
+  async function fromImage(file: File) {
+    if (!confirmDiscard()) return;
+    try {
+      const bmp = await createImageBitmap(file);
+      const name = file.name.replace(/\.[^.]+$/, '');
+      openTemplate(createImageTemplate(bmp.width, bmp.height, file, name), true);
+      bmp.close();
+    } catch {
+      setMessage('No se pudo leer la imagen. Prueba con otro archivo PNG.');
+    }
+  }
+
+  async function persist(t: Template) {
+    const toSave = { ...t, updatedAt: Date.now() };
+    await saveTemplate(toSave);
+    setDraft(toSave); setDirty(false);
+    await refresh();
+    setMessage(`Plantilla «${toSave.name}» guardada.`);
+  }
+
+  async function save() {
+    if (!draft) return;
+    if (!draft.name.trim()) { setMessage('Escribe un nombre para la plantilla antes de guardarla.'); return; }
+    await persist(draft);
+  }
+
+  async function copy(t: Template) {
+    const c: Template = { ...t, id: newId(), name: `${t.name} (copia)`, createdAt: Date.now() };
+    await saveTemplate({ ...c, updatedAt: Date.now() });
+    await refresh();
+    if (draft && t.id === draft.id) openTemplate(c);
+    setMessage(`Copia creada: «${c.name}».`);
+  }
+
+  async function remove(t: Template) {
+    if (!confirm(`¿Eliminar la plantilla «${t.name}»? Esta acción no se puede deshacer.`)) return;
+    await deleteTemplate(t.id);
+    await refresh();
+    if (draft?.id === t.id) setDirty(true); // sigue abierta, pero ya no está guardada
+  }
+
+  const patchConfig = (p: Partial<GenerationConfig>) => update((t) => ({ ...t, generation: { ...t.generation, ...p } }));
+  const isSaved = !!draft && saved.some((x) => x.id === draft.id);
+
+  return (
+    <div>
+      {message && <div className="notice notice-info" role="status">{message} <button className="link" onClick={() => setMessage('')}>Cerrar</button></div>}
+
+      <Step n={1} title="Diseño del diploma">
+        {draft && (
+          <div className={s.toolbar}>
+            <input className={s.nameInput} value={draft.name} onChange={(e) => update((t) => ({ ...t, name: e.target.value }))} aria-label="Nombre de la plantilla" placeholder="Nombre de la plantilla" />
+            <button className="btn btn-primary" onClick={save} disabled={isSaved && !dirty}>{isSaved ? 'Guardar cambios' : 'Guardar plantilla'}</button>
+            <button className="btn" onClick={() => copy(draft)}>Guardar como copia</button>
+            <button className="btn btn-ghost" onClick={() => { if (confirmDiscard()) { setDraft(null); setDirty(false); setResults([]); } }}>Cerrar plantilla</button>
+            {dirty && <span className={s.dirty}>● Cambios sin guardar</span>}
+          </div>
+        )}
+        {draft ? (
+          <>
+            <Editor template={draft} studentsText={studentsText} onChange={update} />
+            <details className={s.details}>
+              <summary>Mis plantillas guardadas</summary>
+              <TemplateStart saved={saved} currentId={draft.id}
+                onScratch={() => { if (confirmDiscard()) openTemplate(createScratchTemplate(), true); }}
+                onImage={fromImage}
+                onOpen={(t) => { if (confirmDiscard()) openTemplate(t); }}
+                onDuplicate={copy} onDelete={remove} />
+            </details>
+          </>
+        ) : (
+          <TemplateStart saved={saved}
+            onScratch={() => openTemplate(createScratchTemplate(), true)}
+            onImage={fromImage} onOpen={(t) => openTemplate(t)} onDuplicate={copy} onDelete={remove} />
+        )}
+      </Step>
+
+      {draft && (
+        <>
+          <Step n={2} title="Datos de la generación">
+            <GenerationData config={draft.generation} onConfig={patchConfig} studentsText={studentsText} onStudents={setStudentsText} />
+            <p className="hint">El año se guarda con la plantilla únicamente cuando pulsas «Guardar».</p>
+          </Step>
+          <Step n={3} title="Generar diplomas">
+            <GenerateSection template={draft} studentsText={studentsText} onResults={setResults} />
+          </Step>
+          <Step n={4} title="Resultados">
+            <Gallery results={results} template={draft} />
+          </Step>
+        </>
+      )}
+    </div>
+  );
+}
