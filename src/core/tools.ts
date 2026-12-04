@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { PuzzlesTool } from '../puzzles/PuzzlesTool';
 import { CardsTool } from '../cards/CardsTool';
 import { CalligraphyTool } from '../calligraphy/CalligraphyTool';
 import { DiplomasTool } from '../diplomas/components/DiplomasTool';
@@ -14,5 +15,6 @@ export interface ToolDefinition {
 export const tools: ToolDefinition[] = [
   { id: 'diplomas', label: 'Diplomas', icon: '🎓', component: DiplomasTool },
   { id: 'tarjetas', label: 'Tarjetas e invitaciones', icon: '💌', component: CardsTool },
+  { id: 'pasatiempos', label: 'Sopas de letras y laberintos', icon: '🧩', component: PuzzlesTool },
   { id: 'caligrafia', label: 'Caligrafía', icon: '✏️', component: CalligraphyTool },
 ];
