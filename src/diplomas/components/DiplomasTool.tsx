@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { createImageTemplate, createScratchTemplate, newId } from '../defaults';
+import type { Preset } from '../presets';
 import { deleteTemplate, listTemplates, saveTemplate } from '../storage/db';
 import type { GeneratedDiploma, GenerationConfig, Template } from '../types';
 import { Editor } from './Editor';
@@ -7,7 +8,8 @@ import { Gallery } from './Gallery';
 import { GenerateSection } from './GenerateSection';
 import { GenerationData } from './GenerationData';
 import { TemplateStart } from './TemplateStart';
-import { startTour } from '../tour';
+import { TourButton } from '../../core/TourButton';
+import { DIPLOMA_TOUR_STEPS, diplomasClosing } from '../tour';
 import s from './Diplomas.module.css';
 
 function Step({ n, title, tour, children }: { n: number; title: string; tour: string; children: ReactNode }) {
@@ -60,6 +62,8 @@ export function DiplomasTool() {
     }
   }
 
+  const fromPreset = (p: Preset) => { if (confirmDiscard()) openTemplate(p.build(), true); };
+
   async function persist(t: Template) {
     const toSave = { ...t, updatedAt: Date.now() };
     await saveTemplate(toSave);
@@ -95,7 +99,7 @@ export function DiplomasTool() {
   return (
     <div>
       <div className={s.tourBar}>
-        <button className="btn btn-small" onClick={() => startTour()}>❓ Ver guía paso a paso</button>
+        <TourButton steps={DIPLOMA_TOUR_STEPS} closing={diplomasClosing} />
       </div>
       {message && <div className="notice notice-info" role="status">{message} <button className="link" onClick={() => setMessage('')}>Cerrar</button></div>}
 
@@ -116,7 +120,7 @@ export function DiplomasTool() {
               <summary>Mis plantillas guardadas</summary>
               <TemplateStart saved={saved} currentId={draft.id}
                 onScratch={() => { if (confirmDiscard()) openTemplate(createScratchTemplate(), true); }}
-                onImage={fromImage}
+                onImage={fromImage} onPreset={fromPreset}
                 onOpen={(t) => { if (confirmDiscard()) openTemplate(t); }}
                 onDuplicate={copy} onDelete={remove} />
             </details>
@@ -124,7 +128,7 @@ export function DiplomasTool() {
         ) : (
           <TemplateStart saved={saved}
             onScratch={() => openTemplate(createScratchTemplate(), true)}
-            onImage={fromImage} onOpen={(t) => openTemplate(t)} onDuplicate={copy} onDelete={remove} />
+            onImage={fromImage} onPreset={fromPreset} onOpen={(t) => openTemplate(t)} onDuplicate={copy} onDelete={remove} />
         )}
       </Step>
 

@@ -67,3 +67,7 @@
   .panel { position: static; max-height: none; }
 }
 .tourBar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.preset { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 10px; background: #fff; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }
+.preset:hover { border-color: var(--primary); background: #f4fafc; }
+.preset small { color: var(--muted); }

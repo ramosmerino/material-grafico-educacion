@@ -17,15 +17,7 @@ import '@fontsource/dancing-script/latin-700.css';
 import '@fontsource/pacifico/latin-400.css';
 import '@fontsource/great-vibes/latin-400.css';
 
-export const FONT_OPTIONS = [
-  'Nunito',
-  'Quicksand',
-  'Lora',
-  'Playfair Display',
-  'Dancing Script',
-  'Great Vibes',
-  'Pacifico',
-];
+export { FONT_OPTIONS } from './fontList';
 
 /** Garantiza que las fuentes (locales) estén cargadas antes de dibujar en canvas. */
 export async function ensureFonts(specs: { fontFamily: string; bold: boolean; italic: boolean }[]) {

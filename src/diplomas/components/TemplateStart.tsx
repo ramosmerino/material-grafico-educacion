@@ -1,5 +1,7 @@
 import { useRef } from 'react';
+import { PRESETS, type Preset } from '../presets';
 import type { Template } from '../types';
+import { PresetThumb } from './PresetThumb';
 import s from './Diplomas.module.css';
 
 interface Props {
@@ -7,12 +9,13 @@ interface Props {
   currentId?: string;
   onScratch: () => void;
   onImage: (file: File) => void;
+  onPreset: (p: Preset) => void;
   onOpen: (t: Template) => void;
   onDuplicate: (t: Template) => void;
   onDelete: (t: Template) => void;
 }
 
-export function TemplateStart({ saved, currentId, onScratch, onImage, onOpen, onDuplicate, onDelete }: Props) {
+export function TemplateStart({ saved, currentId, onScratch, onImage, onPreset, onOpen, onDuplicate, onDelete }: Props) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <div>
@@ -32,6 +35,18 @@ export function TemplateStart({ saved, currentId, onScratch, onImage, onOpen, on
       </div>
 
       <div data-tour="saved-templates">
+      <h3 className={s.subTitle}>Diseños listos para usar</h3>
+      <p className="hint">Elige uno y cámbiale lo que quieras: textos, colores y letras.</p>
+      <div className={s.presets} data-tour="presets">
+        {PRESETS.map((p) => (
+          <button key={p.id} className={s.preset} onClick={() => onPreset(p)}>
+            <PresetThumb build={p.build} />
+            <strong>{p.name}</strong>
+            <small>{p.description}</small>
+          </button>
+        ))}
+      </div>
+
       <h3 className={s.subTitle}>Mis plantillas guardadas</h3>
       {saved.length === 0 ? (
         <p className="hint">Aún no hay plantillas guardadas en este dispositivo.</p>

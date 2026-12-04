@@ -1,17 +1,9 @@
-import { driver, type DriveStep } from 'driver.js';
-import 'driver.js/dist/driver.css';
+import type { TourStep } from '../core/tourSteps';
 
-interface TourStep {
-  /** Valor del atributo data-tour del elemento a destacar. */
-  target: string;
-  title: string;
-  text: string;
-  side?: 'top' | 'bottom' | 'left' | 'right';
-}
-
-const STEPS: TourStep[] = [
+export const DIPLOMA_TOUR_STEPS: TourStep[] = [
   // Paso 1: elegir punto de partida
   { target: 'start-cards', title: 'Elige cómo empezar', text: '«Crear diploma desde cero» te da un diseño editable con fondo, marco, insignia y textos. «Usar una imagen PNG» sirve si ya tienes el diploma diseñado: solo marcas dónde van los datos.' },
+  { target: 'presets', title: 'Diseños listos para usar', text: 'Si no quieres diseñar desde cero, elige uno de estos. Después puedes cambiar textos, colores y letras como quieras.' },
   { target: 'saved-templates', title: 'Plantillas guardadas', text: 'Aquí quedan tus plantillas en este dispositivo. Con «Abrir» continúas editando, «Duplicar» crea una copia y «Eliminar» la borra para siempre.' },
 
   // Paso 1: editor
@@ -41,35 +33,12 @@ const STEPS: TourStep[] = [
   { target: 'gallery', title: 'Galería', text: 'Cada diploma se puede descargar por separado en PNG o PDF. Si aparece ⚠️, el nombre no cupo: amplía el campo o baja el tamaño mínimo y vuelve a generar.' },
 ];
 
-const isVisible = (el: Element) => el.getClientRects().length > 0;
-
-/** Inicia la guía con los pasos cuyo elemento está visible en la pantalla actual. */
-export function startTour() {
-  const steps: DriveStep[] = [];
-  for (const st of STEPS) {
-    const el = document.querySelector(`[data-tour="${st.target}"]`);
-    if (!el || !isVisible(el)) continue;
-    steps.push({ element: el, popover: { title: st.title, description: st.text, side: st.side } });
-  }
-  if (steps.length === 0) return;
-
+export function diplomasClosing() {
   const hasEditor = !!document.querySelector('[data-tour="canvas"]');
-  steps.push({
-    popover: {
-      title: hasEditor ? '¡Listo!' : 'Empieza aquí',
-      description: hasEditor
-        ? 'Puedes repetir esta guía cuando quieras con «Ver guía paso a paso». Algunos pasos aparecen solo si tienes un campo seleccionado o ya generaste diplomas.'
-        : 'Elige una opción para comenzar. Cuando abras o crees una plantilla, vuelve a pulsar «Ver guía paso a paso» para conocer el editor.',
-    },
-  });
-
-  driver({
-    showProgress: true,
-    allowClose: true,
-    nextBtnText: 'Siguiente',
-    prevBtnText: 'Anterior',
-    doneBtnText: 'Terminar',
-    progressText: '{{current}} de {{total}}',
-    steps,
-  }).drive();
+  return {
+    title: hasEditor ? '¡Listo!' : 'Empieza aquí',
+    description: hasEditor
+      ? 'Puedes repetir esta guía cuando quieras con «Ver guía paso a paso». Algunos pasos aparecen solo si tienes un campo seleccionado o ya generaste diplomas.'
+      : 'Elige una opción para comenzar. Cuando abras o crees una plantilla, vuelve a pulsar «Ver guía paso a paso» para conocer el editor.',
+  };
 }
