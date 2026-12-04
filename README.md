@@ -20,6 +20,16 @@ npm run preview    # servir dist/ (el modo offline/PWA solo se activa en build)
 3. **Generar**: resumen y barra de progreso. Los nombres largos reducen el tamaño de fuente hasta el mínimo; si aun así no caben, se avisa.
 4. **Resultados**: galería, descarga PNG individual (`diploma-nombre-apellido.png`), ZIP completo o PDF (una página A4 por diploma; la orientación sigue a la plantilla y la imagen se ajusta sin deformarse). La exportación usa la resolución original de la plantilla (A4 a 300 dpi en «desde cero»).
 
+## Herramientas
+
+- **Diplomas**: diseños listos, firmas, adornos (dibujitos, formas, imágenes), deshacer y rehacer, y edición de un diploma individual después de generar.
+- **Tarjetas e invitaciones**: cumpleaños, actos, reuniones y más, en formato A5 horizontal o vertical.
+- **Sopas de letras y laberintos**: con hoja de respuestas opcional.
+- **Caligrafía**: fichas con letras punteadas o grises para repasar, con renglones guía.
+- **Carteles grandes**: una letra por hoja, o un texto/imagen repartido en varias hojas A4.
+
+Cada herramienta tiene un botón «Ver guía paso a paso». Pruebas: `npm test`.
+
 ## Arquitectura
 
 - `src/core/`: registro de herramientas (`tools.ts`, agregar una pestaña nueva = una entrada) y fuentes.

@@ -30,6 +30,12 @@ There is no linter. `npm run build` also type-checks (tests included). CI runs `
 
 ## Architecture
 
+Tools (tabs) registered in `src/core/tools.ts`: `diplomas/`, `cards/` (reuses the diploma editor with custom-text fields), `puzzles/` (word search and maze), `calligraphy/`, `posters/`. All tools stay mounted (hidden) so switching tabs never loses work.
+
+Shared building blocks in `src/core/`: `Sheet` (`sheet.ts`: pages that know how to render themselves on a canvas, scaling by `canvas.width / sheet.width` so preview and export match), `SheetWorkspace` (preview + page navigation), `ExportBar` (PDF/PNG/ZIP via `sheetExport.ts` and the dependency-free `pdf.ts`), `Step`, `Choice` (large option buttons), `history.ts`/`useHistory.ts` (undo/redo), `tour.ts`/`tourSteps.ts`/`TourButton` (guided tours). Tour steps are found with `findVisibleTarget` because several tools reuse the same `data-tour` names.
+
+Pure logic (layouts, generators, geometry) is kept apart from canvas drawing so it can be unit-tested; drawing is tested with fake 2D contexts.
+
 - **Tool registry**: `src/core/tools.ts` lists tools as `{ id, label, icon, component }`. Adding a new tool (tab) means adding one entry there. `src/App.tsx` renders the tabs from it. `src/core/fonts.ts` handles fonts, which are bundled via `@fontsource` (no CDN).
 - **Diplomas tool** (`src/diplomas/`), organized as a pipeline:
   - `types.ts` and `defaults.ts`: template and field model.
