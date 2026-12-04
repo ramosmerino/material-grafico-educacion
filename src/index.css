@@ -40,3 +40,6 @@ input, select, textarea, button { font: inherit; color: inherit; }
 .notice-info { background: var(--mint); }
 .notice-warn { background: #fff4d6; }
 .notice-error { background: #fde4df; }
+
+.tour-help { margin-top: 10px; padding-top: 8px; border-top: 1px solid #e6dfd3; font-size: 12px; }
+.tour-help a { color: #2c6f82; text-decoration: underline; }

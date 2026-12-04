@@ -24,6 +24,7 @@ There is no linter. `npm run build` also type-checks (tests included). CI runs `
 - Every new feature ships with unit tests (`src/**/__tests__/*.test.ts`). Canvas is not available in vitest's node environment: keep logic pure and test it with fake contexts (see `render.test.ts`).
 - Every new feature gets steps in the guided tour (see below).
 - The audience is non-technical educators: plain Spanish, few options per screen, clear labels, no jargon.
+- Every tour step shows a footer link «¿No entiendes …? Haz click aquí» to the FAQ (`src/help/`, hash route `#/ayuda/<tema>`, opened in a new tab so work isn't lost). Map each new step's `data-tour` target to a topic in `src/help/stepHelp.ts` (add a topic in `topics.ts` if needed); a test fails if a step has no mapping.
 - Everything must run 100% client-side.
 - One commit per feature.
 
