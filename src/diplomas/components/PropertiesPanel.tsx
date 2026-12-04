@@ -56,7 +56,7 @@ function ImagePicker({ label, blob, onPick, onClear }: { label: string; blob: Bl
 export function PropertiesPanel({ template: t, selected, onField, onTemplate, onRemoveField }: Props) {
   if (selected === 'logo') {
     return (
-      <aside className={s.panel}>
+      <aside className={s.panel} data-tour="properties">
         <h3>Insignia del establecimiento</h3>
         <BoxInputs box={t.logoBox} onChange={(b) => onTemplate({ logoBox: { ...t.logoBox, ...b } })} />
         <ImagePicker label="Imagen (PNG)" blob={t.logo} onPick={(f) => onTemplate({ logo: f })} onClear={() => onTemplate({ logo: null })} />
@@ -69,9 +69,9 @@ export function PropertiesPanel({ template: t, selected, onField, onTemplate, on
   if (f) {
     const set = (p: Partial<Field>) => onField(f.id, p);
     return (
-      <aside className={s.panel}>
+      <aside className={s.panel} data-tour="properties">
         <h3>{KIND_LABELS[f.kind]}</h3>
-        <label className={s.check}>
+        <label className={s.check} data-tour="field-enabled">
           <input type="checkbox" checked={f.enabled} onChange={(e) => set({ enabled: e.target.checked })} />
           Mostrar en el diploma
         </label>
@@ -79,8 +79,8 @@ export function PropertiesPanel({ template: t, selected, onField, onTemplate, on
           <label className="field"><span>Texto</span>
             <input value={f.text} onChange={(e) => set({ text: e.target.value })} /></label>
         )}
-        <BoxInputs box={f} onChange={set} />
-        <label className="field"><span>Tipografía</span>
+        <div data-tour="field-box"><BoxInputs box={f} onChange={set} /></div>
+        <label className="field" data-tour="field-font"><span>Tipografía</span>
           <select value={f.fontFamily} onChange={(e) => set({ fontFamily: e.target.value })}>
             {FONT_OPTIONS.map((o) => <option key={o} value={o} style={{ fontFamily: o }}>{o}</option>)}
           </select></label>
@@ -89,7 +89,7 @@ export function PropertiesPanel({ template: t, selected, onField, onTemplate, on
           <label className="field"><span>Color</span>
             <input type="color" value={f.color} onChange={(e) => set({ color: e.target.value })} /></label>
         </div>
-        <div className={s.row}>
+        <div className={s.row} data-tour="field-style">
           {(['left', 'center', 'right'] as Align[]).map((a) => (
             <button key={a} className={`btn btn-small ${f.align === a ? 'btn-on' : ''}`} onClick={() => set({ align: a })}
               title={{ left: 'Izquierda', center: 'Centro', right: 'Derecha' }[a]}>
@@ -99,7 +99,7 @@ export function PropertiesPanel({ template: t, selected, onField, onTemplate, on
           <button className={`btn btn-small ${f.bold ? 'btn-on' : ''}`} onClick={() => set({ bold: !f.bold })}><b>N</b></button>
           <button className={`btn btn-small ${f.italic ? 'btn-on' : ''}`} onClick={() => set({ italic: !f.italic })}><i>K</i></button>
         </div>
-        <label className={s.check}>
+        <label className={s.check} data-tour="field-autofit">
           <input type="checkbox" checked={f.autoFit} onChange={(e) => set({ autoFit: e.target.checked })} />
           Ajustar texto automáticamente
         </label>
@@ -116,7 +116,7 @@ export function PropertiesPanel({ template: t, selected, onField, onTemplate, on
   }
 
   return (
-    <aside className={s.panel}>
+    <aside className={s.panel} data-tour="properties">
       <h3>{t.mode === 'scratch' ? 'Diseño del diploma' : 'Plantilla'}</h3>
       {t.mode === 'scratch' ? (
         <>

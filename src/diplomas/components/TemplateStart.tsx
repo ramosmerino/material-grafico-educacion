@@ -16,7 +16,7 @@ export function TemplateStart({ saved, currentId, onScratch, onImage, onOpen, on
   const input = useRef<HTMLInputElement>(null);
   return (
     <div>
-      <div className={s.cards}>
+      <div className={s.cards} data-tour="start-cards">
         <button className={s.card} onClick={onScratch}>
           <span className={s.cardIcon}>✏️</span>
           <strong>Crear diploma desde cero</strong>
@@ -31,6 +31,7 @@ export function TemplateStart({ saved, currentId, onScratch, onImage, onOpen, on
           onChange={(e) => { const f = e.target.files?.[0]; if (f) onImage(f); e.target.value = ''; }} />
       </div>
 
+      <div data-tour="saved-templates">
       <h3 className={s.subTitle}>Mis plantillas guardadas</h3>
       {saved.length === 0 ? (
         <p className="hint">Aún no hay plantillas guardadas en este dispositivo.</p>
@@ -51,6 +52,7 @@ export function TemplateStart({ saved, currentId, onScratch, onImage, onOpen, on
           ))}
         </ul>
       )}
+      </div>
     </div>
   );
 }

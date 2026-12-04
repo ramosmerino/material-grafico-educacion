@@ -51,7 +51,7 @@ export function GenerateSection({ template: t, studentsText, onResults }: Props)
 
   return (
     <div>
-      <ul className={s.summary}>
+      <ul className={s.summary} data-tour="summary">
         <li><span>Plantilla</span><strong>{t.name}</strong></li>
         <li><span>Educadora</span><strong>{on('educator') ? applyNameCase(g.educator.trim(), nc) || 'sin nombre (campo vacío)' : 'oculta'}</strong></li>
         <li><span>Técnico</span><strong>{on('technician') ? applyNameCase(g.technician.trim(), nc) || 'sin nombre (campo vacío)' : 'oculto'}</strong></li>
@@ -73,7 +73,7 @@ export function GenerateSection({ template: t, studentsText, onResults }: Props)
           <button className="btn btn-small" onClick={() => abort.current?.abort()}>Cancelar</button>
         </div>
       ) : (
-        <button className="btn btn-primary btn-big" disabled={problems.length > 0} onClick={run}>
+        <button data-tour="generate-btn" className="btn btn-primary btn-big" disabled={problems.length > 0} onClick={run}>
           Generar {students.length} {students.length === 1 ? 'diploma' : 'diplomas'}
         </button>
       )}

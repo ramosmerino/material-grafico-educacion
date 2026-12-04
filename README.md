@@ -25,3 +25,7 @@ npm run preview    # servir dist/ (el modo offline/PWA solo se activa en build)
 - `src/core/`: registro de herramientas (`tools.ts`, agregar una pestaña nueva = una entrada) y fuentes.
 - `src/diplomas/`: `types.ts`, `defaults.ts`, `render/` (motor canvas + ajuste de texto), `storage/` (IndexedDB), `generation/` (lista de alumnos, lote asíncrono), `export/` (nombres de archivo, PNG, ZIP con JSZip), `components/` (UI, editor, galería).
 - Coordenadas de campos relativas (0–1) al tamaño original; la vista previa y la exportación usan el mismo motor de render.
+
+## Despliegue en GitHub Pages
+
+El workflow `.github/workflows/deploy.yml` compila y publica `dist/` en cada push a `main`. Solo se necesita activarlo una vez: en el repositorio, **Settings → Pages → Build and deployment → Source: GitHub Actions**. La app queda en `https://<usuario>.github.io/<repositorio>/`. `vite.config.ts` usa `base: './'`, así que funciona en esa subruta sin cambios.

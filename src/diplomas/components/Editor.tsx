@@ -50,7 +50,7 @@ export function Editor({ template: t, studentsText, onChange }: Props) {
 
   return (
     <div>
-      <div className={s.addBar}>
+      <div className={s.addBar} data-tour="add-field">
         <span className="hint">Agregar campo:</span>
         {ADDABLE.map((k) => (
           <button key={k} className="btn btn-small" disabled={k !== 'custom' && t.fields.some((f) => f.kind === k)} onClick={() => add(k)}>
@@ -59,7 +59,7 @@ export function Editor({ template: t, studentsText, onChange }: Props) {
         ))}
       </div>
       <div className={s.editor}>
-        <div>
+        <div data-tour="canvas">
           <EditorCanvas template={t} values={values} selected={selected} onSelect={setSelected} onBox={onBox} />
           <p className="hint">Vista previa con datos de ejemplo.</p>
         </div>

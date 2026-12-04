@@ -7,11 +7,12 @@ import { Gallery } from './Gallery';
 import { GenerateSection } from './GenerateSection';
 import { GenerationData } from './GenerationData';
 import { TemplateStart } from './TemplateStart';
+import { startTour } from '../tour';
 import s from './Diplomas.module.css';
 
-function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+function Step({ n, title, tour, children }: { n: number; title: string; tour: string; children: ReactNode }) {
   return (
-    <section className={s.step}>
+    <section className={s.step} data-tour={tour}>
       <h2><span className={s.stepNum}>{n}</span>{title}</h2>
       {children}
     </section>
@@ -93,15 +94,18 @@ export function DiplomasTool() {
 
   return (
     <div>
+      <div className={s.tourBar}>
+        <button className="btn btn-small" onClick={() => startTour()}>❓ Ver guía paso a paso</button>
+      </div>
       {message && <div className="notice notice-info" role="status">{message} <button className="link" onClick={() => setMessage('')}>Cerrar</button></div>}
 
-      <Step n={1} title="Diseño del diploma">
+      <Step n={1} title="Diseño del diploma" tour="design">
         {draft && (
           <div className={s.toolbar}>
-            <input className={s.nameInput} value={draft.name} onChange={(e) => update((t) => ({ ...t, name: e.target.value }))} aria-label="Nombre de la plantilla" placeholder="Nombre de la plantilla" />
-            <button className="btn btn-primary" onClick={save} disabled={isSaved && !dirty}>{isSaved ? 'Guardar cambios' : 'Guardar plantilla'}</button>
-            <button className="btn" onClick={() => copy(draft)}>Guardar como copia</button>
-            <button className="btn btn-ghost" onClick={() => { if (confirmDiscard()) { setDraft(null); setDirty(false); setResults([]); } }}>Cerrar plantilla</button>
+            <input data-tour="template-name" className={s.nameInput} value={draft.name} onChange={(e) => update((t) => ({ ...t, name: e.target.value }))} aria-label="Nombre de la plantilla" placeholder="Nombre de la plantilla" />
+            <button data-tour="save" className="btn btn-primary" onClick={save} disabled={isSaved && !dirty}>{isSaved ? 'Guardar cambios' : 'Guardar plantilla'}</button>
+            <button data-tour="save-copy" className="btn" onClick={() => copy(draft)}>Guardar como copia</button>
+            <button data-tour="close-template" className="btn btn-ghost" onClick={() => { if (confirmDiscard()) { setDraft(null); setDirty(false); setResults([]); } }}>Cerrar plantilla</button>
             {dirty && <span className={s.dirty}>● Cambios sin guardar</span>}
           </div>
         )}
@@ -126,14 +130,14 @@ export function DiplomasTool() {
 
       {draft && (
         <>
-          <Step n={2} title="Datos de la generación">
+          <Step n={2} title="Datos de la generación" tour="data">
             <GenerationData config={draft.generation} onConfig={patchConfig} studentsText={studentsText} onStudents={setStudentsText} />
             <p className="hint">El año se guarda con la plantilla únicamente cuando pulsas «Guardar».</p>
           </Step>
-          <Step n={3} title="Generar diplomas">
+          <Step n={3} title="Generar diplomas" tour="generate">
             <GenerateSection template={draft} studentsText={studentsText} onResults={setResults} />
           </Step>
-          <Step n={4} title="Resultados">
+          <Step n={4} title="Resultados" tour="results">
             <Gallery results={results} template={draft} />
           </Step>
         </>

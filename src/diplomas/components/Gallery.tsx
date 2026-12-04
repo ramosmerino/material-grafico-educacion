@@ -39,7 +39,7 @@ export function Gallery({ results, template: t }: { results: GeneratedDiploma[];
   if (results.length === 0) return <p className="hint">Aquí aparecerán los diplomas cuando los generes.</p>;
   return (
     <div>
-      <div className={s.galleryBar}>
+      <div className={s.galleryBar} data-tour="downloads">
         <strong>{results.length} {results.length === 1 ? 'diploma listo' : 'diplomas listos'}</strong>
         <div className={s.row}>
           <button className="btn btn-primary" disabled={zipPct !== null} onClick={zip}>
@@ -57,7 +57,7 @@ export function Gallery({ results, template: t }: { results: GeneratedDiploma[];
           El nombre no cabe, ni con el tamaño mínimo, en: {overflowing.map((r) => r.student).join(', ')}. Amplía el área del campo o baja el tamaño mínimo y vuelve a generar.
         </div>
       )}
-      <div className={s.gallery}>
+      <div className={s.gallery} data-tour="gallery">
         {results.map((r) => (
           <figure key={r.id} className={s.thumb}>
             <img src={r.thumbUrl} alt={`Diploma de ${r.student}`} loading="lazy" decoding="async" />
