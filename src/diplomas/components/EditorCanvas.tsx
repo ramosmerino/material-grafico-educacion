@@ -3,7 +3,7 @@ import { ensureFonts } from '../../core/fonts';
 import { KIND_LABELS } from '../defaults';
 import { renderDiploma } from '../render/renderDiploma';
 import type { Box, RenderValues, Template } from '../types';
-import { useBitmap } from './useBitmap';
+import { useBitmap, useBitmapMap } from './useBitmap';
 import s from './Diplomas.module.css';
 
 export type Selection = string | 'logo' | null;
@@ -26,6 +26,7 @@ export function EditorCanvas({ template: t, values, selected, onSelect, onBox }:
   const [cssWidth, setCssWidth] = useState(0);
   const bg = useBitmap(t.background);
   const logo = useBitmap(t.logo);
+  const signatures = useBitmapMap((t.signatures ?? []).map((x) => ({ id: x.id, blob: x.image })));
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -46,10 +47,10 @@ export function EditorCanvas({ template: t, values, selected, onSelect, onBox }:
       const w = Math.round(cssWidth * (window.devicePixelRatio || 1));
       canvas.width = w;
       canvas.height = Math.round((w * t.height) / t.width);
-      renderDiploma(canvas, t, { background: bg, logo }, values);
+      renderDiploma(canvas, t, { background: bg, logo, signatures }, values);
     });
     return () => { cancelled = true; };
-  }, [t, values, bg, logo, cssWidth]);
+  }, [t, values, bg, logo, signatures, cssWidth]);
 
   function startDrag(e: React.PointerEvent, id: string, box: Box, mode: Handle) {
     e.preventDefault();
@@ -91,6 +92,7 @@ export function EditorCanvas({ template: t, values, selected, onSelect, onBox }:
   const items: { id: string; box: Box; label: string; dim: boolean }[] = t.fields.map((f) => ({
     id: f.id, box: f, label: f.kind === 'custom' ? f.text || 'Texto' : KIND_LABELS[f.kind], dim: !f.enabled,
   }));
+  for (const g of t.signatures ?? []) items.push({ id: g.id, box: g, label: `Firma${g.label ? `: ${g.label}` : ''}`, dim: false });
   if (t.logo) items.push({ id: 'logo', box: t.logoBox, label: 'Insignia', dim: false });
 
   return (

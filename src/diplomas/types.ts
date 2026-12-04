@@ -27,6 +27,17 @@ export interface Field extends Box {
   autoFit: boolean;
 }
 
+/** Firma: imagen opcional, línea y texto debajo (por ejemplo «Directora»). */
+export interface Signature extends Box {
+  id: string;
+  label: string;
+  image: Blob | null;
+  showLine: boolean;
+  color: string;
+  fontFamily: string;
+  fontSize: number;
+}
+
 export type NameCase = 'proper' | 'upper' | 'lower';
 
 export interface GenerationConfig {
@@ -51,6 +62,8 @@ export interface Template {
   logo: Blob | null;
   logoBox: Box;
   fields: Field[];
+  /** Plantillas antiguas no lo traen. */
+  signatures?: Signature[];
   generation: GenerationConfig;
   createdAt: number;
   updatedAt: number;

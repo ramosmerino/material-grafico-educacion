@@ -1,13 +1,61 @@
-import type { Field, RenderValues, Template } from '../types';
+import { createField } from '../defaults';
+import type { Box, Field, RenderValues, Signature, Template } from '../types';
 
 export interface RenderAssets {
   background: CanvasImageSource | null;
   logo: CanvasImageSource | null;
+  /** Imágenes de firma, por id de firma. */
+  signatures?: ReadonlyMap<string, CanvasImageSource>;
 }
 
 export type Canvas2D = HTMLCanvasElement | OffscreenCanvas;
 
 const fontSpec = (f: Field, px: number) => `${f.italic ? 'italic ' : ''}${f.bold ? 700 : 400} ${px}px "${f.fontFamily}"`;
+
+/** Reparto vertical de una firma dentro de su recuadro (valores relativos al recuadro). */
+export const SIGNATURE_LAYOUT = { imageBottom: 0.6, lineY: 0.62, lineThickness: 0.012, labelTop: 0.66 };
+
+export function signatureRects(box: Box, W: number, H: number) {
+  const bx = box.x * W, by = box.y * H, bw = box.width * W, bh = box.height * H;
+  const L = SIGNATURE_LAYOUT;
+  return {
+    image: { x: bx, y: by, width: bw, height: bh * L.imageBottom },
+    line: { x: bx, y: by + bh * L.lineY, width: bw, height: Math.max(1, bh * L.lineThickness) },
+    label: { x: bx, y: by + bh * L.labelTop, width: bw, height: bh * (1 - L.labelTop) },
+  };
+}
+
+function drawSignature(
+  ctx: CanvasRenderingContext2D, sig: Signature, img: CanvasImageSource | undefined, W: number, H: number, k: number,
+): boolean {
+  const r = signatureRects(sig, W, H);
+  if (img) {
+    const iw = (img as { width: number }).width, ih = (img as { height: number }).height;
+    const s = Math.min(r.image.width / iw, r.image.height / ih);
+    ctx.save();
+    // «multiply» hace transparente el blanco de una foto de firma sobre papel.
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.drawImage(img, r.image.x + (r.image.width - iw * s) / 2, r.image.y + (r.image.height - ih * s), iw * s, ih * s);
+    ctx.restore();
+  }
+  if (sig.showLine) {
+    ctx.fillStyle = sig.color;
+    ctx.fillRect(r.line.x, r.line.y, r.line.width, r.line.height);
+  }
+  const label = sig.label.trim();
+  if (!label) return true;
+  const f = createField('custom', 0, {
+    text: label, fontFamily: sig.fontFamily, fontSize: sig.fontSize, maxFontSize: sig.fontSize,
+    minFontSize: Math.round(sig.fontSize * 0.4), color: sig.color, bold: false,
+  });
+  const { size, fits } = fitFontSize(ctx, f, label, r.label.width, r.label.height, k);
+  ctx.font = fontSpec(f, size * k);
+  ctx.fillStyle = sig.color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, r.label.x + r.label.width / 2, r.label.y + r.label.height / 2);
+  return fits;
+}
 
 export function fieldText(f: Field, v: RenderValues): string {
   switch (f.kind) {
@@ -109,6 +157,9 @@ export function renderDiploma(
     ctx.textAlign = f.align;
     const tx = f.align === 'left' ? bx : f.align === 'right' ? bx + bw : bx + bw / 2;
     ctx.fillText(text, tx, by + bh / 2);
+  }
+  for (const sig of t.signatures ?? []) {
+    if (!drawSignature(ctx, sig, assets.signatures?.get(sig.id), W, H, k)) overflow = true;
   }
   return { overflow };
 }

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { createField, KIND_LABELS } from '../defaults';
+import { createField, createSignature, KIND_LABELS } from '../defaults';
 import { applyNameCase, parseStudents } from '../generation/students';
-import type { Box, Field, FieldKind, RenderValues, Template } from '../types';
+import type { Box, Field, FieldKind, RenderValues, Signature, Template } from '../types';
 import { EditorCanvas, type Selection } from './EditorCanvas';
 import { PropertiesPanel } from './PropertiesPanel';
 import s from './Diplomas.module.css';
@@ -32,8 +32,23 @@ export function Editor({ template: t, studentsText, onChange }: Props) {
   const patchField = (id: string, p: Partial<Field>) =>
     onChange((tt) => ({ ...tt, fields: tt.fields.map((f) => (f.id === id ? { ...f, ...p } : f)) }));
 
+  const patchSignature = (id: string, p: Partial<Signature>) =>
+    onChange((tt) => ({ ...tt, signatures: (tt.signatures ?? []).map((g) => (g.id === id ? { ...g, ...p } : g)) }));
+
+  const addSignature = () => {
+    const g = createSignature(t.height);
+    onChange((tt) => ({ ...tt, signatures: [...(tt.signatures ?? []), g] }));
+    setSelected(g.id);
+  };
+
+  const removeSignature = (id: string) => {
+    onChange((tt) => ({ ...tt, signatures: (tt.signatures ?? []).filter((g) => g.id !== id) }));
+    setSelected(null);
+  };
+
   const onBox = (id: string, box: Box) => {
     if (id === 'logo') onChange((tt) => ({ ...tt, logoBox: box }));
+    else if ((t.signatures ?? []).some((g) => g.id === id)) patchSignature(id, box);
     else patchField(id, box);
   };
 
@@ -57,6 +72,7 @@ export function Editor({ template: t, studentsText, onChange }: Props) {
             + {KIND_LABELS[k]}
           </button>
         ))}
+        <button className="btn btn-small" data-tour="add-signature" onClick={addSignature}>+ Firma</button>
       </div>
       <div className={s.editor}>
         <div data-tour="canvas">
@@ -69,6 +85,8 @@ export function Editor({ template: t, studentsText, onChange }: Props) {
           onField={patchField}
           onTemplate={(p) => onChange((tt) => ({ ...tt, ...p }))}
           onRemoveField={remove}
+          onSignature={patchSignature}
+          onRemoveSignature={removeSignature}
         />
       </div>
     </div>

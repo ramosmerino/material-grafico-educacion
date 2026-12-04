@@ -1,4 +1,4 @@
-import type { Box, Field, FieldKind, Template } from './types';
+import type { Box, Field, FieldKind, Signature, Template } from './types';
 
 export const A4_LANDSCAPE = { width: 3508, height: 2480 }; // A4 a 300 dpi
 
@@ -83,4 +83,21 @@ export function createImageTemplate(width: number, height: number, background: B
   t.background = background;
   t.fields = [createField('student', height)];
   return t;
+}
+
+export function createSignature(templateHeight: number, overrides: Partial<Signature> = {}): Signature {
+  return {
+    id: newId(),
+    x: 0.35,
+    y: 0.68,
+    width: 0.3,
+    height: 0.16,
+    label: 'Directora',
+    image: null,
+    showLine: true,
+    color: '#2b3a4a',
+    fontFamily: 'Nunito',
+    fontSize: Math.round(templateHeight * 0.03),
+    ...overrides,
+  };
 }
