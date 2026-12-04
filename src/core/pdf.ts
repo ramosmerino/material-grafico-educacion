@@ -13,6 +13,7 @@ export interface PageSize {
 
 export const PAGE_SIZES = {
   A4: { label: 'A4 (210 × 297 mm)', width: 595.28, height: 841.89, maxLongSidePx: 3508 },
+  A5: { label: 'A5 (148 × 210 mm)', width: 419.53, height: 595.28, maxLongSidePx: 2480 },
 } satisfies Record<string, PageSize>;
 export type PageSizeId = keyof typeof PAGE_SIZES;
 

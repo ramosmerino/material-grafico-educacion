@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { CalligraphyTool } from '../calligraphy/CalligraphyTool';
 import { DiplomasTool } from '../diplomas/components/DiplomasTool';
 
 export interface ToolDefinition {
@@ -9,4 +10,7 @@ export interface ToolDefinition {
 }
 
 /** Para sumar una herramienta nueva basta con agregar una entrada aquí. */
-export const tools: ToolDefinition[] = [{ id: 'diplomas', label: 'Diplomas', icon: '🎓', component: DiplomasTool }];
+export const tools: ToolDefinition[] = [
+  { id: 'diplomas', label: 'Diplomas', icon: '🎓', component: DiplomasTool },
+  { id: 'caligrafia', label: 'Caligrafía', icon: '✏️', component: CalligraphyTool },
+];

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useHistory, useUndoShortcuts } from '../../core/useHistory';
 import { createImageTemplate, createScratchTemplate, newId } from '../defaults';
 import type { Preset } from '../presets';
@@ -9,18 +9,10 @@ import { Gallery } from './Gallery';
 import { GenerateSection } from './GenerateSection';
 import { GenerationData } from './GenerationData';
 import { TemplateStart } from './TemplateStart';
+import { Step } from '../../core/Step';
 import { TourButton } from '../../core/TourButton';
 import { DIPLOMA_TOUR_STEPS, diplomasClosing } from '../tour';
 import s from './Diplomas.module.css';
-
-function Step({ n, title, tour, children }: { n: number; title: string; tour: string; children: ReactNode }) {
-  return (
-    <section className={s.step} data-tour={tour}>
-      <h2><span className={s.stepNum}>{n}</span>{title}</h2>
-      {children}
-    </section>
-  );
-}
 
 export function DiplomasTool() {
   const [dirty, setDirty] = useState(false);

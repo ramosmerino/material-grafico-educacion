@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { buildZip, downloadBlob } from '../export/download';
-import { buildPdf, PAGE_SIZES } from '../export/pdf';
+import { buildPdf, PAGE_SIZES } from '../../core/pdf';
 import { slugify } from '../export/filenames';
 import { applyEdit } from '../generation/results';
 import type { GeneratedDiploma, Template } from '../types';
