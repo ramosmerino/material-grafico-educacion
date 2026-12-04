@@ -1,5 +1,6 @@
 import { driver, type DriveStep } from 'driver.js';
 import 'driver.js/dist/driver.css';
+import { findVisibleTarget } from './dom';
 import { resolveSteps, type TourStep } from './tourSteps';
 
 export type { TourStep };
@@ -13,8 +14,8 @@ export interface TourClosing {
 export function runTour(steps: TourStep[], closing?: () => TourClosing) {
   const visible = resolveSteps<Element>(
     steps,
-    (t) => document.querySelector(`[data-tour="${t}"]`),
-    (el) => el.getClientRects().length > 0,
+    findVisibleTarget,
+    () => true,
   );
   if (visible.length === 0) return;
   const drive: DriveStep[] = visible.map(({ step, el }) => ({

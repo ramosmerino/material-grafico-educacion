@@ -46,7 +46,7 @@ export function PropertiesPanel({ template: t, selected, onField, onTemplate, on
         <h3>{KIND_LABELS[f.kind]}</h3>
         <label className={s.check} data-tour="field-enabled">
           <input type="checkbox" checked={f.enabled} onChange={(e) => set({ enabled: e.target.checked })} />
-          Mostrar en el diploma
+          Mostrar en el diseño
         </label>
         {f.kind === 'custom' && (
           <label className="field"><span>Texto</span>
@@ -90,7 +90,7 @@ export function PropertiesPanel({ template: t, selected, onField, onTemplate, on
 
   return (
     <aside className={s.panel} data-tour="properties">
-      <h3>{t.mode === 'scratch' ? 'Diseño del diploma' : 'Plantilla'}</h3>
+      <h3>{t.mode === 'scratch' ? 'Diseño' : 'Plantilla'}</h3>
       {t.mode === 'scratch' ? (
         <>
           <label className="field"><span>Color de fondo</span>

@@ -1,3 +1,4 @@
+import { findVisibleTarget } from '../core/dom';
 import type { TourStep } from '../core/tourSteps';
 
 export const DIPLOMA_TOUR_STEPS: TourStep[] = [
@@ -21,7 +22,7 @@ export const DIPLOMA_TOUR_STEPS: TourStep[] = [
   { target: 'signature-image', title: 'Imagen de la firma', text: 'Sube una foto o escaneo de la firma sobre papel blanco: el blanco se vuelve transparente. Si no subes nada, queda el espacio para firmar a mano al imprimir.', side: 'left' },
   { target: 'decoration-look', title: 'Cambiar el adorno', text: 'Cambia el dibujito, la forma o su color. Para moverlo, arrástralo en el diploma.', side: 'left' },
   { target: 'decoration-order', title: 'Delante o detrás', text: 'Si un adorno tapa a otro, usa «Traer al frente» o «Enviar atrás» para ordenarlos.', side: 'left' },
-  { target: 'field-enabled', title: 'Mostrar en el diploma', text: 'Oculta el campo sin eliminarlo. Así puedes quitar el técnico o el año cuando no corresponden.', side: 'left' },
+  { target: 'field-enabled', title: 'Mostrar en el diseño', text: 'Oculta el campo sin eliminarlo. Así puedes quitar el técnico o el año cuando no corresponden.', side: 'left' },
   { target: 'field-box', title: 'Posición y tamaño', text: 'Ajusta con precisión dónde va el campo y cuánto espacio ocupa, en porcentaje del diploma.', side: 'left' },
   { target: 'field-font', title: 'Tipografía', text: 'Elige el estilo de letra. Todas están incluidas y funcionan sin conexión.', side: 'left' },
   { target: 'field-style', title: 'Alineación y estilo', text: 'Alinea el texto a la izquierda, al centro o a la derecha, y aplica negrita (N) o cursiva (K).', side: 'left' },
@@ -42,7 +43,7 @@ export const DIPLOMA_TOUR_STEPS: TourStep[] = [
 ];
 
 export function diplomasClosing() {
-  const hasEditor = !!document.querySelector('[data-tour="canvas"]');
+  const hasEditor = !!findVisibleTarget('canvas');
   return {
     title: hasEditor ? '¡Listo!' : 'Empieza aquí',
     description: hasEditor

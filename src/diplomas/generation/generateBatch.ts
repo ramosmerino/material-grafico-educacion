@@ -1,25 +1,14 @@
 import { ensureFonts } from '../../core/fonts';
 import { templateFontSpecs } from '../render/fontSpecs';
 import { uniqueFilenames } from '../export/filenames';
+import { closeAssets, loadAssets } from './assets';
 import { renderDiploma, type RenderAssets } from '../render/renderDiploma';
+export { closeAssets, loadAssets };
 import type { GeneratedDiploma, RenderValues, Template } from '../types';
 
 const nextTick = () => new Promise<void>((r) => setTimeout(r, 0));
 const toBlob = (c: HTMLCanvasElement, type = 'image/png', q?: number) =>
   new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('No se pudo exportar la imagen'))), type, q));
-
-export async function loadAssets(t: Template): Promise<RenderAssets> {
-  return {
-    background: t.background ? await createImageBitmap(t.background) : null,
-    logo: t.logo ? await createImageBitmap(t.logo) : null,
-    images: new Map(
-      await Promise.all((t.decorations ?? []).filter((x) => x.image).map(async (x) => [x.id, await createImageBitmap(x.image!)] as const)),
-    ),
-    signatures: new Map(
-      await Promise.all((t.signatures ?? []).filter((x) => x.image).map(async (x) => [x.id, await createImageBitmap(x.image!)] as const)),
-    ),
-  };
-}
 
 export interface RenderedDiploma {
   blob: Blob;
@@ -51,13 +40,6 @@ export function makeCanvases(t: Template) {
   thumb.width = 480;
   thumb.height = Math.round((480 * t.height) / t.width);
   return { canvas, thumb };
-}
-
-export function closeAssets(assets: RenderAssets) {
-  (assets.background as ImageBitmap | null)?.close();
-  (assets.logo as ImageBitmap | null)?.close();
-  assets.signatures?.forEach((b) => (b as ImageBitmap).close());
-  assets.images?.forEach((b) => (b as ImageBitmap).close());
 }
 
 export async function generateBatch(

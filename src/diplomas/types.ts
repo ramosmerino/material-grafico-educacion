@@ -76,6 +76,8 @@ export interface Template {
   logo: Blob | null;
   logoBox: Box;
   fields: Field[];
+  /** Para qué herramienta es. Las plantillas antiguas son de diplomas. */
+  purpose?: 'diploma' | 'card';
   /** Plantillas antiguas no lo traen. */
   signatures?: Signature[];
   /** Adornos, de atrás hacia adelante. Plantillas antiguas no lo traen. */

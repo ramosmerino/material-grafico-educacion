@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useHistory, useUndoShortcuts } from '../../core/useHistory';
-import { createImageTemplate, createScratchTemplate, newId } from '../defaults';
+import { createImageTemplate, createScratchTemplate, filterByPurpose, newId } from '../defaults';
 import type { Preset } from '../presets';
 import { deleteTemplate, listTemplates, saveTemplate } from '../storage/db';
 import type { GeneratedDiploma, GenerationConfig, Template } from '../types';
@@ -27,7 +27,7 @@ export function DiplomasTool() {
   const [message, setMessage] = useState('');
   const [snapshot, setSnapshot] = useState<Template | null>(null);
 
-  const refresh = useCallback(() => listTemplates().then(setSaved).catch(() => setMessage('No se pudo leer el almacenamiento local del navegador.')), []);
+  const refresh = useCallback(() => listTemplates().then((l) => setSaved(filterByPurpose(l, 'diploma'))).catch(() => setMessage('No se pudo leer el almacenamiento local del navegador.')), []);
   useEffect(() => { refresh(); }, [refresh]);
 
   useEffect(() => {

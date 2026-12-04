@@ -27,7 +27,7 @@ export function GenerationData({ config, onConfig, studentsText, onStudents }: P
             <option value="upper">MAYÚSCULAS (MARÍA GONZÁLEZ)</option>
             <option value="lower">minúsculas (maría gonzález)</option>
           </select></label>
-        <p className="hint">Se aplica a alumnos, educadora y técnico. Para ocultar la educadora, el técnico o el año, desactiva el campo en el editor (campo seleccionado → «Mostrar en el diploma»).</p>
+        <p className="hint">Se aplica a alumnos, educadora y técnico. Para ocultar la educadora, el técnico o el año, desactiva el campo en el editor (campo seleccionado → «Mostrar en el diseño»).</p>
       </div>
       <div>
         <label className="field" data-tour="students"><span>Alumnos (un nombre por línea)</span>

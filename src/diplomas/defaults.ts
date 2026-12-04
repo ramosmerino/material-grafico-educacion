@@ -44,7 +44,7 @@ export function createField(kind: FieldKind, templateHeight: number, overrides: 
   };
 }
 
-function baseTemplate(mode: Template['mode'], width: number, height: number, name: string): Template {
+export function baseTemplate(mode: Template['mode'], width: number, height: number, name: string): Template {
   const now = Date.now();
   return {
     id: newId(),
@@ -143,3 +143,9 @@ export function reorderDecoration(list: Decoration[], id: string, to: 'front' | 
 export function duplicateDecoration(d: Decoration): Decoration {
   return { ...d, id: newId(), x: Math.min(1 - d.width, d.x + 0.03), y: Math.min(1 - d.height, d.y + 0.03) };
 }
+
+export const templatePurpose = (t: Template): 'diploma' | 'card' => t.purpose ?? 'diploma';
+
+/** Deja solo las plantillas de una herramienta (diplomas y tarjetas comparten el almacenamiento). */
+export const filterByPurpose = (list: Template[], purpose: 'diploma' | 'card'): Template[] =>
+  list.filter((t) => templatePurpose(t) === purpose);

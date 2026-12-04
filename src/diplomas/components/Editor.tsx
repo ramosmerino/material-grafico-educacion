@@ -12,11 +12,15 @@ interface Props {
   template: Template;
   studentsText: string;
   onChange: (fn: (t: Template) => Template) => void;
+  /** Tipos de campo que se pueden agregar (por defecto, los de un diploma). */
+  kinds?: FieldKind[];
+  /** Nombres más claros para algunos botones de «agregar». */
+  kindLabels?: Partial<Record<FieldKind, string>>;
 }
 
 const ADDABLE: FieldKind[] = ['student', 'educator', 'technician', 'year', 'custom'];
 
-export function Editor({ template: t, studentsText, onChange }: Props) {
+export function Editor({ template: t, studentsText, onChange, kinds = ADDABLE, kindLabels }: Props) {
   const [selected, setSelected] = useState<Selection>(null);
   const [trayOpen, setTrayOpen] = useState(false);
 
@@ -94,9 +98,9 @@ export function Editor({ template: t, studentsText, onChange }: Props) {
     <div>
       <div className={s.addBar} data-tour="add-field">
         <span className="hint">Agregar campo:</span>
-        {ADDABLE.map((k) => (
+        {kinds.map((k) => (
           <button key={k} className="btn btn-small" disabled={k !== 'custom' && t.fields.some((f) => f.kind === k)} onClick={() => add(k)}>
-            + {KIND_LABELS[k]}
+            + {kindLabels?.[k] ?? KIND_LABELS[k]}
           </button>
         ))}
         <button className="btn btn-small" data-tour="add-signature" onClick={addSignature}>+ Firma</button>
