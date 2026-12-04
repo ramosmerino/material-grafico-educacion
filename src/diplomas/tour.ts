@@ -11,6 +11,7 @@ export const DIPLOMA_TOUR_STEPS: TourStep[] = [
   { target: 'save', title: 'Guardar', text: 'Guarda la plantilla en tu navegador, incluido el año. Los cambios no se conservan hasta que pulses este botón.' },
   { target: 'save-copy', title: 'Guardar como copia', text: 'Crea otra plantilla a partir de esta. Útil para preparar el diploma del próximo año sin perder el anterior.' },
   { target: 'close-template', title: 'Cerrar plantilla', text: 'Vuelve a la pantalla de inicio. Si hay cambios sin guardar, te preguntará antes.' },
+  { target: 'undo-redo', title: 'Deshacer y rehacer', text: '¿Te equivocaste? «Deshacer» vuelve atrás el último cambio y «Rehacer» lo recupera. También funcionan Ctrl+Z y Ctrl+Y (en Mac, Cmd+Z).' },
   { target: 'add-field', title: 'Agregar campos', text: 'Suma los datos variables del diploma: alumno, educadora, técnico, año o un texto fijo. Cada campo (salvo el texto fijo) se puede agregar una sola vez.', side: 'bottom' },
   { target: 'add-signature', title: 'Agregar firma', text: 'Suma un espacio para firmar con su línea y un texto debajo (por ejemplo «Directora»). Puedes agregar varias y subir una imagen de la firma.', side: 'bottom' },
   { target: 'canvas', title: 'Lienzo del diploma', text: 'Es una vista previa con datos de ejemplo. Haz clic en un campo para editarlo, arrástralo para moverlo y usa los puntos de las esquinas para cambiar su tamaño.', side: 'right' },

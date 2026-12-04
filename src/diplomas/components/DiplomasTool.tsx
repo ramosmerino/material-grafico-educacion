@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useHistory, useUndoShortcuts } from '../../core/useHistory';
 import { createImageTemplate, createScratchTemplate, newId } from '../defaults';
 import type { Preset } from '../presets';
 import { deleteTemplate, listTemplates, saveTemplate } from '../storage/db';
@@ -22,8 +23,12 @@ function Step({ n, title, tour, children }: { n: number; title: string; tour: st
 }
 
 export function DiplomasTool() {
-  const [draft, setDraft] = useState<Template | null>(null);
   const [dirty, setDirty] = useState(false);
+  const markDirty = useCallback(() => setDirty(true), []);
+  const hist = useHistory<Template | null>(null, markDirty);
+  const draft = hist.value;
+  const setDraft = hist.reset; // abrir o cerrar una plantilla empieza un historial nuevo
+  useUndoShortcuts(!!draft, hist.undo, hist.redo);
   const [saved, setSaved] = useState<Template[]>([]);
   const [studentsText, setStudentsText] = useState('');
   const [results, setResultsState] = useState<GeneratedDiploma[]>([]);
@@ -48,7 +53,7 @@ export function DiplomasTool() {
     setDraft(t); setDirty(isDirty); setResults([]); setMessage('');
   };
 
-  const update = (fn: (t: Template) => Template) => { setDraft((d) => (d ? fn(d) : d)); setDirty(true); };
+  const update = (fn: (t: Template) => Template) => { hist.push((d) => (d ? fn(d) : d)); setDirty(true); };
 
   async function fromImage(file: File) {
     if (!confirmDiscard()) return;
@@ -67,7 +72,7 @@ export function DiplomasTool() {
   async function persist(t: Template) {
     const toSave = { ...t, updatedAt: Date.now() };
     await saveTemplate(toSave);
-    setDraft(toSave); setDirty(false);
+    hist.replace(toSave); setDirty(false);
     await refresh();
     setMessage(`Plantilla «${toSave.name}» guardada.`);
   }
@@ -110,6 +115,10 @@ export function DiplomasTool() {
             <button data-tour="save" className="btn btn-primary" onClick={save} disabled={isSaved && !dirty}>{isSaved ? 'Guardar cambios' : 'Guardar plantilla'}</button>
             <button data-tour="save-copy" className="btn" onClick={() => copy(draft)}>Guardar como copia</button>
             <button data-tour="close-template" className="btn btn-ghost" onClick={() => { if (confirmDiscard()) { setDraft(null); setDirty(false); setResults([]); } }}>Cerrar plantilla</button>
+            <span className={s.row} data-tour="undo-redo">
+              <button className="btn" onClick={hist.undo} disabled={!hist.canUndo} title="Deshacer el último cambio (Ctrl+Z)">↶ Deshacer</button>
+              <button className="btn" onClick={hist.redo} disabled={!hist.canRedo} title="Volver a hacer el cambio (Ctrl+Y)">↷ Rehacer</button>
+            </span>
             {dirty && <span className={s.dirty}>● Cambios sin guardar</span>}
           </div>
         )}
