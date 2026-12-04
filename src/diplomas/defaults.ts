@@ -1,4 +1,5 @@
-import type { Box, Field, FieldKind, Signature, Template } from './types';
+import type { ShapeKind } from './render/shapes';
+import type { Box, Decoration, Field, FieldKind, Signature, Template } from './types';
 
 export const A4_LANDSCAPE = { width: 3508, height: 2480 }; // A4 a 300 dpi
 
@@ -100,4 +101,45 @@ export function createSignature(templateHeight: number, overrides: Partial<Signa
     fontSize: Math.round(templateHeight * 0.03),
     ...overrides,
   };
+}
+
+/** Dibujitos disponibles para adornar. */
+export const STICKERS = ['⭐', '🌟', '❤️', '🌈', '🎈', '🎓', '📚', '✏️', '🦋', '🌻', '🌳', '🐞', '☀️', '🎨', '🏆', '🎉', '🐳', '🌸', '🍎', '🚀'];
+
+/** Crea un adorno cuadrado (en píxeles) de ~10 % del ancho, centrado en el diploma. */
+export function createDecoration(
+  templateWidth: number,
+  templateHeight: number,
+  init: { kind: 'emoji'; emoji: string } | { kind: 'shape'; shape: ShapeKind } | { kind: 'image'; image: Blob },
+  overrides: Partial<Decoration> = {},
+): Decoration {
+  const w = 0.1;
+  const h = (w * templateWidth) / templateHeight;
+  const isLine = init.kind === 'shape' && init.shape === 'line';
+  return {
+    id: newId(),
+    kind: init.kind,
+    emoji: init.kind === 'emoji' ? init.emoji : '⭐',
+    shape: init.kind === 'shape' ? init.shape : 'star',
+    color: '#f4b942',
+    image: init.kind === 'image' ? init.image : null,
+    x: isLine ? 0.3 : 0.45,
+    y: isLine ? 0.5 : Math.max(0, 0.5 - h / 2),
+    width: isLine ? 0.4 : w,
+    height: isLine ? h / 2 : h,
+    ...overrides,
+  };
+}
+
+/** Mueve un adorno al frente (último) o al fondo (primero). */
+export function reorderDecoration(list: Decoration[], id: string, to: 'front' | 'back'): Decoration[] {
+  const d = list.find((x) => x.id === id);
+  if (!d) return list;
+  const rest = list.filter((x) => x.id !== id);
+  return to === 'front' ? [...rest, d] : [d, ...rest];
+}
+
+/** Copia un adorno, desplazado un poco para que se note. */
+export function duplicateDecoration(d: Decoration): Decoration {
+  return { ...d, id: newId(), x: Math.min(1 - d.width, d.x + 0.03), y: Math.min(1 - d.height, d.y + 0.03) };
 }

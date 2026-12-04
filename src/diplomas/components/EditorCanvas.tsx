@@ -26,6 +26,7 @@ export function EditorCanvas({ template: t, values, selected, onSelect, onBox }:
   const [cssWidth, setCssWidth] = useState(0);
   const bg = useBitmap(t.background);
   const logo = useBitmap(t.logo);
+  const images = useBitmapMap((t.decorations ?? []).map((x) => ({ id: x.id, blob: x.image })));
   const signatures = useBitmapMap((t.signatures ?? []).map((x) => ({ id: x.id, blob: x.image })));
 
   useEffect(() => {
@@ -47,10 +48,10 @@ export function EditorCanvas({ template: t, values, selected, onSelect, onBox }:
       const w = Math.round(cssWidth * (window.devicePixelRatio || 1));
       canvas.width = w;
       canvas.height = Math.round((w * t.height) / t.width);
-      renderDiploma(canvas, t, { background: bg, logo, signatures }, values);
+      renderDiploma(canvas, t, { background: bg, logo, signatures, images }, values);
     });
     return () => { cancelled = true; };
-  }, [t, values, bg, logo, signatures, cssWidth]);
+  }, [t, values, bg, logo, signatures, images, cssWidth]);
 
   function startDrag(e: React.PointerEvent, id: string, box: Box, mode: Handle) {
     e.preventDefault();
@@ -89,9 +90,11 @@ export function EditorCanvas({ template: t, values, selected, onSelect, onBox }:
     window.addEventListener('pointerup', up);
   }
 
-  const items: { id: string; box: Box; label: string; dim: boolean }[] = t.fields.map((f) => ({
-    id: f.id, box: f, label: f.kind === 'custom' ? f.text || 'Texto' : KIND_LABELS[f.kind], dim: !f.enabled,
+  // Los adornos van primero en el DOM para quedar debajo y no tapar los textos al hacer clic.
+  const items: { id: string; box: Box; label: string; dim: boolean }[] = (t.decorations ?? []).map((d) => ({
+    id: d.id, box: d, label: 'Adorno', dim: false,
   }));
+  for (const f of t.fields) items.push({ id: f.id, box: f, label: f.kind === 'custom' ? f.text || 'Texto' : KIND_LABELS[f.kind], dim: !f.enabled });
   for (const g of t.signatures ?? []) items.push({ id: g.id, box: g, label: `Firma${g.label ? `: ${g.label}` : ''}`, dim: false });
   if (t.logo) items.push({ id: 'logo', box: t.logoBox, label: 'Insignia', dim: false });
 

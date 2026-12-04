@@ -1,11 +1,14 @@
 import { createField } from '../defaults';
-import type { Box, Field, RenderValues, Signature, Template } from '../types';
+import { drawShape } from './shapes';
+import type { Box, Decoration, Field, RenderValues, Signature, Template } from '../types';
 
 export interface RenderAssets {
   background: CanvasImageSource | null;
   logo: CanvasImageSource | null;
   /** Imágenes de firma, por id de firma. */
   signatures?: ReadonlyMap<string, CanvasImageSource>;
+  /** Imágenes de adornos, por id de adorno. */
+  images?: ReadonlyMap<string, CanvasImageSource>;
 }
 
 export type Canvas2D = HTMLCanvasElement | OffscreenCanvas;
@@ -55,6 +58,24 @@ function drawSignature(
   ctx.textBaseline = 'middle';
   ctx.fillText(label, r.label.x + r.label.width / 2, r.label.y + r.label.height / 2);
   return fits;
+}
+
+export const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+
+function drawDecoration(ctx: CanvasRenderingContext2D, d: Decoration, img: CanvasImageSource | undefined, W: number, H: number) {
+  const x = d.x * W, y = d.y * H, w = d.width * W, h = d.height * H;
+  if (d.kind === 'shape') {
+    drawShape(ctx, d.shape, x, y, w, h, d.color);
+  } else if (d.kind === 'emoji') {
+    ctx.font = `${Math.min(w, h) * 0.85}px ${EMOJI_FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(d.emoji, x + w / 2, y + h / 2);
+  } else if (img) {
+    const iw = (img as { width: number }).width, ih = (img as { height: number }).height;
+    const s = Math.min(w / iw, h / ih);
+    ctx.drawImage(img, x + (w - iw * s) / 2, y + (h - ih * s) / 2, iw * s, ih * s);
+  }
 }
 
 export function fieldText(f: Field, v: RenderValues): string {
@@ -134,6 +155,8 @@ export function renderDiploma(
     ctx.lineWidth = 5 * k;
     ctx.strokeRect(inset + 36 * k, inset + 36 * k, W - (inset + 36 * k) * 2, H - (inset + 36 * k) * 2);
   }
+
+  for (const d of t.decorations ?? []) drawDecoration(ctx, d, assets.images?.get(d.id), W, H);
 
   if (assets.logo) {
     const lw = (assets.logo as { width: number }).width;

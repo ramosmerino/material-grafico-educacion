@@ -1,3 +1,5 @@
+import type { ShapeKind } from './render/shapes';
+
 export type FieldKind = 'educator' | 'technician' | 'student' | 'year' | 'custom';
 export type Align = 'left' | 'center' | 'right';
 
@@ -38,6 +40,18 @@ export interface Signature extends Box {
   fontSize: number;
 }
 
+export type DecorationKind = 'emoji' | 'shape' | 'image';
+
+/** Adorno: dibujito (emoji), forma de color o imagen propia. */
+export interface Decoration extends Box {
+  id: string;
+  kind: DecorationKind;
+  emoji: string;
+  shape: ShapeKind;
+  color: string;
+  image: Blob | null;
+}
+
 export type NameCase = 'proper' | 'upper' | 'lower';
 
 export interface GenerationConfig {
@@ -64,6 +78,8 @@ export interface Template {
   fields: Field[];
   /** Plantillas antiguas no lo traen. */
   signatures?: Signature[];
+  /** Adornos, de atrás hacia adelante. Plantillas antiguas no lo traen. */
+  decorations?: Decoration[];
   generation: GenerationConfig;
   createdAt: number;
   updatedAt: number;

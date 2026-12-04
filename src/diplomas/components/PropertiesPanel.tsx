@@ -1,8 +1,9 @@
 import { FONT_OPTIONS } from '../../core/fonts';
 import { BoxInputs, ImagePicker, Num } from './PanelParts';
 import { SignaturePanel } from './SignaturePanel';
+import { DecorationPanel } from './DecorationPanel';
 import { KIND_LABELS } from '../defaults';
-import type { Align, Field, Signature, Template } from '../types';
+import type { Align, Decoration, Field, Signature, Template } from '../types';
 import type { Selection } from './EditorCanvas';
 import s from './Diplomas.module.css';
 
@@ -14,9 +15,15 @@ interface Props {
   onRemoveField: (id: string) => void;
   onSignature: (id: string, patch: Partial<Signature>) => void;
   onRemoveSignature: (id: string) => void;
+  onDecoration: (id: string, patch: Partial<Decoration>) => void;
+  onRemoveDecoration: (id: string) => void;
+  onDuplicateDecoration: (id: string) => void;
+  onOrderDecoration: (id: string, to: 'front' | 'back') => void;
 }
 
-export function PropertiesPanel({ template: t, selected, onField, onTemplate, onRemoveField, onSignature, onRemoveSignature }: Props) {
+export function PropertiesPanel({ template: t, selected, onField, onTemplate, onRemoveField, onSignature, onRemoveSignature, onDecoration, onRemoveDecoration, onDuplicateDecoration, onOrderDecoration }: Props) {
+  const deco = (t.decorations ?? []).find((x) => x.id === selected);
+  if (deco) return <DecorationPanel decoration={deco} onChange={(p) => onDecoration(deco.id, p)} onRemove={() => onRemoveDecoration(deco.id)} onDuplicate={() => onDuplicateDecoration(deco.id)} onOrder={(to) => onOrderDecoration(deco.id, to)} />;
   const sig = (t.signatures ?? []).find((x) => x.id === selected);
   if (sig) return <SignaturePanel signature={sig} onChange={(p) => onSignature(sig.id, p)} onRemove={() => onRemoveSignature(sig.id)} />;
 
